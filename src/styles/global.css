@@ -1,0 +1,105 @@
+:root {
+  --xmas-red: #C62835;
+  --xmas-red-dark: #9E1C27;
+  --xmas-red-soft: rgba(198, 40, 53, 0.1);
+  --xmas-green: #174B35;
+  --xmas-green-dark: #0E3323;
+  --xmas-green-light: #216649;
+  --xmas-green-soft: rgba(23, 75, 53, 0.1);
+  --xmas-cream: #FFF8E9;
+  --xmas-cream-deep: #F5E9D0;
+  --xmas-gold: #E5BD65;
+  --xmas-gold-dark: #C89B3C;
+  --xmas-gold-light: #F9E5AC;
+  --xmas-white: #FFFFFF;
+
+  --ink-primary: #1A241E;
+  --ink-secondary: #4D5C53;
+  --border-warm: rgba(23, 75, 53, 0.14);
+  --shadow-soft: 0 14px 36px rgba(14, 51, 35, 0.12);
+  --shadow-card: 0 22px 54px rgba(14, 51, 35, 0.16);
+  --shadow-gold: 0 10px 28px rgba(229, 189, 101, 0.35);
+
+  --font-display: 'Mountains of Christmas', Georgia, serif;
+  --font-heading: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 9999px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink-primary);
+  background-color: var(--xmas-cream);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-heading);
+  line-height: 1.15;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--xmas-gold);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.icon-spin {
+  animation: spin 0.9s linear infinite;
+}
