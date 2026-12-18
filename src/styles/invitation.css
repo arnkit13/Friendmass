@@ -395,7 +395,7 @@
   padding: 2.75rem 2.25rem;
   box-shadow: var(--shadow-card);
   border: 3px solid var(--xmas-gold);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .invitation-card::before {
@@ -707,6 +707,8 @@
 }
 
 .rsvp-btn--decline {
+  position: relative;
+  z-index: 20;
   background: var(--xmas-cream);
   color: var(--xmas-red);
   border-color: rgba(198, 40, 53, 0.45);

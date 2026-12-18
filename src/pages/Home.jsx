@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, MapPin, Sparkles, TreePine } from 'lucide-react';
+import { Calendar, MapPin, TreePine } from 'lucide-react';
 import Snowfall from '../components/Snowfall';
 import ChristmasLights from '../components/ChristmasLights';
 import MusicPlayer from '../components/MusicPlayer';
@@ -75,7 +75,6 @@ export default function Home() {
 
                 <div className="card-header">
                   <span className="card-eyebrow">
-                    <Sparkles size={14} aria-hidden="true" />
                     Official Party Invitation
                   </span>
                   <h2 className="card-title">Join Us for Friendsmass!</h2>

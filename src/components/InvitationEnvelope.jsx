@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MailOpen, Sparkles, Star } from 'lucide-react';
+import { MailOpen, Star } from 'lucide-react';
 
 export default function InvitationEnvelope({ onOpen }) {
   const [isOpening, setIsOpening] = useState(false);
@@ -87,7 +87,6 @@ export default function InvitationEnvelope({ onOpen }) {
       >
         <MailOpen size={20} aria-hidden="true" />
         <span>{isOpening ? 'OPENING...' : 'OPEN YOUR INVITATION'}</span>
-        <Sparkles size={18} aria-hidden="true" />
       </motion.button>
     </motion.div>
   );

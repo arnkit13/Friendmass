@@ -18,17 +18,17 @@ const MIN_DECLINE_WORDS = 20;
 const MIN_UNIQUE_DECLINE_WORDS = 8;
 
 const DESKTOP_DODGE_OFFSETS = [
-  { x: 24, y: 36 },
-  { x: -28, y: 56 },
-  { x: 32, y: 18 },
-  { x: -20, y: 48 },
+  { x: 210, y: 90 },
+  { x: -290, y: 145 },
+  { x: 260, y: 205 },
+  { x: -240, y: 115 },
 ];
 
 const MOBILE_DODGE_OFFSETS = [
-  { x: 14, y: 22 },
-  { x: -16, y: 36 },
-  { x: 16, y: 12 },
-  { x: -12, y: 30 },
+  { x: 26, y: 95 },
+  { x: -28, y: 170 },
+  { x: 30, y: 120 },
+  { x: -24, y: 205 },
 ];
 
 const DODGE_PROMPTS = [
