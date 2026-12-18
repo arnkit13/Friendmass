@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS public.rsvps (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   guest_name TEXT NOT NULL CHECK (char_length(trim(guest_name)) > 0),
   status TEXT NOT NULL CHECK (status IN ('accepted', 'declined')),
+  decline_reason TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

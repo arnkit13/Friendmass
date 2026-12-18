@@ -15,23 +15,64 @@ import {
 } from '../lib/supabase';
 
 const MIN_DECLINE_WORDS = 20;
+const MIN_UNIQUE_DECLINE_WORDS = 8;
 
-const DODGE_OFFSETS = [
-  { x: 24, y: -56 },
-  { x: -32, y: 36 },
-  { x: 36, y: 40 },
-  { x: -24, y: -44 },
+const DESKTOP_DODGE_OFFSETS = [
+  { x: 24, y: 36 },
+  { x: -28, y: 56 },
+  { x: 32, y: 18 },
+  { x: -20, y: 48 },
+];
+
+const MOBILE_DODGE_OFFSETS = [
+  { x: 14, y: 22 },
+  { x: -16, y: 36 },
+  { x: 16, y: 12 },
+  { x: -12, y: 30 },
 ];
 
 const DODGE_PROMPTS = [
-  'Are you sure? 🥺',
-  'Think of the Christmas treats! 🍪',
-  'Friendsmass won’t be the same without you! 🎄',
-  'Really?! One last chance to reconsider... 👀',
+  'Are you sure?',
+  'Think about your friends',
+  'Friendsmass won’t be the same without you!',
+  'DIKAM KUYOG HAGBONG KA THIS SEM',
 ];
 
-function countWords(text) {
-  return text.trim().split(/\s+/).filter(Boolean).length;
+function isValidWord(rawToken) {
+  const cleaned = rawToken.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '');
+  if (!cleaned) return false;
+  if (!/^[a-zA-Z]+(?:['’-][a-zA-Z]+)*$/.test(cleaned)) return false;
+
+  const lettersOnly = cleaned.replace(/['’-]/g, '').toLowerCase();
+  if (lettersOnly.length > 18) return false;
+  if (!/[aeiouy]/.test(lettersOnly)) return false;
+  if (/(.)\1{2,}/.test(lettersOnly)) return false;
+  if (/[bcdfghjklmnpqrstvwxz]{5,}/.test(lettersOnly)) return false;
+  if (/(.{2,})\1{2,}/.test(lettersOnly)) return false;
+
+  if (lettersOnly.length >= 7) {
+    const uniqueLetters = new Set(lettersOnly).size;
+    if (uniqueLetters < Math.ceil(lettersOnly.length * 0.45)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function analyzeDeclineReason(text) {
+  const tokens = text.trim().split(/\s+/).filter(Boolean);
+  const validWords = tokens.filter(isValidWord);
+  const uniqueValidWords = new Set(
+    validWords.map((w) => w.replace(/[^a-zA-Z]/g, '').toLowerCase())
+  );
+
+  return {
+    totalTokens: tokens.length,
+    validCount: validWords.length,
+    uniqueCount: uniqueValidWords.size,
+    hasGibberish: tokens.length > validWords.length,
+  };
 }
 
 export default function RSVPForm() {
@@ -47,7 +88,13 @@ export default function RSVPForm() {
   const submittingRef = useRef(false);
 
   const showReasonBox = declineClicks >= 5;
-  const wordCount = countWords(declineReason);
+  const reasonStats = analyzeDeclineReason(declineReason);
+  const wordCount = reasonStats.validCount;
+  const isCompactViewport =
+    typeof window !== 'undefined' && window.innerWidth <= 600;
+  const activeDodgeOffsets = isCompactViewport
+    ? MOBILE_DODGE_OFFSETS
+    : DESKTOP_DODGE_OFFSETS;
 
   const handleDeclineClick = () => {
     if (submittingRef.current || submittedRecord || isSubmitting) return;
@@ -75,12 +122,26 @@ export default function RSVPForm() {
     }
 
     if (status === 'declined') {
-      if (wordCount < MIN_DECLINE_WORDS) {
-        const remaining = MIN_DECLINE_WORDS - wordCount;
+      if (reasonStats.hasGibberish) {
         setReasonError(
-          `Please write at least ${MIN_DECLINE_WORDS} words explaining why (${remaining} more ${
+          'Please use real words only (no gibberish or random letters like "adadasdafas").'
+        );
+        return;
+      }
+
+      if (reasonStats.validCount < MIN_DECLINE_WORDS) {
+        const remaining = MIN_DECLINE_WORDS - reasonStats.validCount;
+        setReasonError(
+          `Please write at least ${MIN_DECLINE_WORDS} real words explaining why (${remaining} more ${
             remaining === 1 ? 'word' : 'words'
           } needed).`
+        );
+        return;
+      }
+
+      if (reasonStats.uniqueCount < MIN_UNIQUE_DECLINE_WORDS) {
+        setReasonError(
+          'Please write a genuine explanation instead of repeating the same words.'
         );
         return;
       }
@@ -100,12 +161,26 @@ export default function RSVPForm() {
     setActiveAction(status);
 
     try {
-      const { error } = await supabase.from('rsvps').insert([
-        {
-          guest_name: trimmedName,
-          status,
-        },
-      ]);
+      const payload = {
+        guest_name: trimmedName,
+        status,
+        ...(status === 'declined'
+          ? { decline_reason: declineReason.trim() }
+          : {}),
+      };
+
+      let { error } = await supabase.from('rsvps').insert([payload]);
+
+      if (
+        error &&
+        status === 'declined' &&
+        error.message?.toLowerCase().includes('decline_reason')
+      ) {
+        const fallback = await supabase
+          .from('rsvps')
+          .insert([{ guest_name: trimmedName, status }]);
+        error = fallback.error;
+      }
 
       if (error) {
         throw error;
@@ -309,7 +384,7 @@ export default function RSVPForm() {
             disabled={isSubmitting}
             animate={
               declineClicks > 0 && !showReasonBox
-                ? DODGE_OFFSETS[(declineClicks - 1) % DODGE_OFFSETS.length]
+                ? activeDodgeOffsets[(declineClicks - 1) % activeDodgeOffsets.length]
                 : { x: 0, y: 0 }
             }
             transition={{ type: 'spring', stiffness: 420, damping: 22 }}

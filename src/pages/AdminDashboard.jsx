@@ -54,10 +54,22 @@ export default function AdminDashboard() {
     setError('');
 
     try {
-      const { data, error: fetchError } = await supabase
+      let { data, error: fetchError } = await supabase
         .from('rsvps')
-        .select('id, guest_name, status, created_at')
+        .select('id, guest_name, status, decline_reason, created_at')
         .order('created_at', { ascending: false });
+
+      if (
+        fetchError &&
+        fetchError.message?.toLowerCase().includes('decline_reason')
+      ) {
+        const fallback = await supabase
+          .from('rsvps')
+          .select('id, guest_name, status, created_at')
+          .order('created_at', { ascending: false });
+        data = fallback.data;
+        fetchError = fallback.error;
+      }
 
       if (fetchError) {
         throw fetchError;
@@ -106,10 +118,11 @@ export default function AdminDashboard() {
   const handleExportCsv = () => {
     if (filteredRsvps.length === 0) return;
 
-    const headers = ['Guest Name', 'Status', 'Submitted At'];
+    const headers = ['Guest Name', 'Status', 'Decline Reason', 'Submitted At'];
     const rows = filteredRsvps.map((item) => [
       escapeCsvCell(item.guest_name),
       escapeCsvCell(item.status),
+      escapeCsvCell(item.decline_reason || ''),
       escapeCsvCell(formatDateTime(item.created_at)),
     ]);
 
@@ -313,6 +326,7 @@ export default function AdminDashboard() {
                   <tr>
                     <th scope="col">Guest Name</th>
                     <th scope="col">RSVP Status</th>
+                    <th scope="col">Comment / Reason</th>
                     <th scope="col">Submitted</th>
                   </tr>
                 </thead>
@@ -335,6 +349,11 @@ export default function AdminDashboard() {
                           )}
                           {item.status}
                         </span>
+                      </td>
+                      <td className="reason-cell">
+                        {item.status === 'declined' && item.decline_reason
+                          ? item.decline_reason
+                          : '—'}
                       </td>
                       <td className="date-cell">
                         {formatDateTime(item.created_at)}

@@ -610,11 +610,13 @@
 }
 
 .rsvp-dodge-hint {
+  position: relative;
+  z-index: 5;
   text-align: center;
   color: var(--xmas-red);
   font-weight: 700;
-  font-size: 0.94rem;
-  margin-bottom: 1rem;
+  font-size: 0.96rem;
+  margin-bottom: 1.25rem;
 }
 
 .rsvp-reason-box {
@@ -785,35 +787,141 @@
   color: rgba(255, 248, 233, 0.72);
 }
 
-/* Responsive Adjustments */
-@media (max-width: 720px) {
-  .music-player-wrap {
-    top: 1rem;
-    right: 0.85rem;
-  }
+.open-invitation-btn,
+.rsvp-btn,
+.music-toggle-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 
-  .music-toggle-btn {
-    padding: 0.55rem 0.85rem;
-    font-size: 0.82rem;
+/* Responsive Adjustments — Tablet */
+@media (max-width: 900px) {
+  .invitation-container {
+    max-width: 700px;
+    padding: 1.25rem 1.25rem 2rem;
   }
 
   .invitation-card {
-    padding: 2rem 1.25rem;
+    padding: 2.25rem 1.65rem;
+  }
+
+  .party-details-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .party-details-grid .detail-tile:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .envelope-wrapper {
+    max-width: 400px;
+    height: 260px;
+  }
+}
+
+/* Responsive Adjustments — Phone */
+@media (max-width: 600px) {
+  .music-player-wrap {
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .music-toggle-btn {
+    padding: 0.5rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .hero-header {
+    margin-top: 2.25rem;
+    margin-bottom: 1.65rem;
+  }
+
+  .festive-ornaments-row {
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .envelope-wrapper {
+    max-width: 100%;
+    height: 220px;
+    margin-bottom: 1.35rem;
+  }
+
+  .envelope-wax-seal {
+    width: 58px;
+    height: 58px;
+  }
+
+  .open-invitation-btn {
+    width: 100%;
+    max-width: 340px;
+    padding: 0.95rem 1.25rem;
+    font-size: 1rem;
+  }
+
+  .invitation-card {
+    padding: 1.85rem 1rem;
+    border-radius: 22px;
+  }
+
+  .card-corner-decor {
+    transform: scale(0.72);
+    transform-origin: top left;
+  }
+
+  .card-corner-decor--tr {
+    transform-origin: top right;
   }
 
   .party-details-grid {
     grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .party-details-grid .detail-tile:first-child {
+    grid-column: auto;
+  }
+
+  .detail-tile {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 0.9rem;
+    row-gap: 0.15rem;
+    align-items: center;
+    text-align: left;
+    padding: 0.95rem 1rem;
+  }
+
+  .detail-icon-circle {
+    grid-row: 1 / 4;
+    margin-bottom: 0;
+  }
+
+  .detail-label,
+  .detail-value,
+  .detail-sub {
+    grid-column: 2;
   }
 
   .rsvp-section {
-    padding: 1.5rem 1.1rem;
+    padding: 1.35rem 1rem 2.25rem;
+    overflow: visible;
+  }
+
+  .rsvp-input,
+  .rsvp-textarea {
+    font-size: 16px;
   }
 
   .rsvp-actions {
     grid-template-columns: 1fr;
+    gap: 0.8rem;
+    padding-bottom: 2.25rem;
   }
 
-  .envelope-wrapper {
-    height: 250px;
+  .rsvp-btn {
+    width: 100%;
+    min-height: 48px;
+    font-size: 0.94rem;
   }
 }
