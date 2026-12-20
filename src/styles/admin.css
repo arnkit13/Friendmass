@@ -496,6 +496,44 @@
   word-break: break-word;
 }
 
+.wheel-admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(229, 189, 101, 0.22);
+  color: #825A0A;
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.wheel-admin-spin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(198, 40, 53, 0.4);
+  background: var(--xmas-cream);
+  color: var(--xmas-red);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.wheel-admin-spin-btn:hover:not(:disabled) {
+  background: rgba(198, 40, 53, 0.08);
+  transform: translateY(-1px);
+}
+
+.wheel-admin-spin-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Loading, Empty, Error States */
 .dashboard-state-box {
   padding: 3.5rem 1.5rem;

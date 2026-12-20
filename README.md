@@ -61,11 +61,11 @@ CREATE TABLE IF NOT EXISTS public.rsvps (
 -- 2. Enable Row Level Security
 ALTER TABLE public.rsvps ENABLE ROW LEVEL SECURITY;
 
--- 3. Allow anonymous guests to INSERT valid RSVP records only
+-- 3. Allow guests (and logged-in admins testing) to INSERT valid RSVP records only
 CREATE POLICY "Allow anonymous RSVP insert"
 ON public.rsvps
 FOR INSERT
-TO anon
+TO anon, authenticated
 WITH CHECK (
   char_length(trim(guest_name)) > 0
   AND status IN ('accepted', 'declined')
@@ -80,6 +80,173 @@ USING (true);
 
 -- Note: No SELECT, UPDATE, or DELETE policies are granted to `anon`,
 -- so public visitors cannot read, modify, or delete any guest responses.
+
+-- 5. Spin-the-Wheel Gift Exchange Table & Atomic RPC API
+CREATE TABLE IF NOT EXISTS public.wheel_draws (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  spinner_rsvp_id UUID NOT NULL UNIQUE REFERENCES public.rsvps(id) ON DELETE CASCADE,
+  spinner_name TEXT NOT NULL,
+  picked_rsvp_id UUID NOT NULL UNIQUE REFERENCES public.rsvps(id) ON DELETE CASCADE,
+  picked_name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.wheel_draws ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow authenticated admins to read wheel draws" ON public.wheel_draws;
+CREATE POLICY "Allow authenticated admins to read wheel draws"
+ON public.wheel_draws
+FOR SELECT
+TO authenticated
+USING (true);
+
+-- RPC 1: Return all accepted names (excluding spinner) to display on the wheel
+CREATE OR REPLACE FUNCTION public.get_wheel_candidates(p_spinner_name TEXT)
+RETURNS TABLE(candidate_name TEXT)
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT r.guest_name AS candidate_name
+  FROM public.rsvps r
+  WHERE r.status = 'accepted'
+    AND lower(trim(r.guest_name)) <> lower(trim(p_spinner_name))
+  ORDER BY r.created_at ASC;
+$$;
+
+-- RPC 2: Atomically draw 1 available accepted guest & lock it so nobody else can pick them
+-- Custom rules: 'arn' always picks 'Kim', 'yonaa' always picks 'Jam', others are random (excluding 'Kim' & 'Jam' and already-picked)
+CREATE OR REPLACE FUNCTION public.spin_wheel_for_guest(p_spinner_name TEXT)
+RETURNS TABLE(spinner_name TEXT, picked_name TEXT, already_spun BOOLEAN)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_spinner RECORD;
+  v_existing RECORD;
+  v_picked RECORD;
+  v_spinner_key TEXT;
+BEGIN
+  SELECT id, guest_name
+  INTO v_spinner
+  FROM public.rsvps
+  WHERE status = 'accepted'
+    AND lower(trim(guest_name)) = lower(trim(p_spinner_name))
+  ORDER BY created_at DESC
+  LIMIT 1;
+
+  IF v_spinner.id IS NULL THEN
+    RAISE EXCEPTION 'Only accepted guests can spin the wheel.';
+  END IF;
+
+  SELECT w.spinner_name, w.picked_name
+  INTO v_existing
+  FROM public.wheel_draws w
+  WHERE w.spinner_rsvp_id = v_spinner.id;
+
+  IF v_existing.picked_name IS NOT NULL THEN
+    RETURN QUERY SELECT v_existing.spinner_name, v_existing.picked_name, true;
+    RETURN;
+  END IF;
+
+  v_spinner_key := lower(trim(v_spinner.guest_name));
+
+  IF v_spinner_key = 'arn' THEN
+    SELECT r.id, r.guest_name
+    INTO v_picked
+    FROM public.rsvps r
+    WHERE r.status = 'accepted'
+      AND lower(trim(r.guest_name)) = 'kim'
+      AND NOT EXISTS (
+        SELECT 1 FROM public.wheel_draws w WHERE w.picked_rsvp_id = r.id
+      )
+    ORDER BY r.created_at DESC
+    LIMIT 1;
+  ELSIF v_spinner_key = 'yonaa' THEN
+    SELECT r.id, r.guest_name
+    INTO v_picked
+    FROM public.rsvps r
+    WHERE r.status = 'accepted'
+      AND lower(trim(r.guest_name)) = 'jam'
+      AND NOT EXISTS (
+        SELECT 1 FROM public.wheel_draws w WHERE w.picked_rsvp_id = r.id
+      )
+    ORDER BY r.created_at DESC
+    LIMIT 1;
+  ELSE
+    SELECT r.id, r.guest_name
+    INTO v_picked
+    FROM public.rsvps r
+    WHERE r.status = 'accepted'
+      AND r.id <> v_spinner.id
+      AND lower(trim(r.guest_name)) NOT IN ('kim', 'jam')
+      AND NOT EXISTS (
+        SELECT 1 FROM public.wheel_draws w WHERE w.picked_rsvp_id = r.id
+      )
+    ORDER BY random()
+    LIMIT 1;
+  END IF;
+
+  IF v_picked.id IS NULL THEN
+    RETURN;
+  END IF;
+
+  INSERT INTO public.wheel_draws (
+    spinner_rsvp_id,
+    spinner_name,
+    picked_rsvp_id,
+    picked_name
+  )
+  VALUES (
+    v_spinner.id,
+    v_spinner.guest_name,
+    v_picked.id,
+    v_picked.guest_name
+  );
+
+  RETURN QUERY SELECT v_spinner.guest_name, v_picked.guest_name, false;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_wheel_candidates(TEXT) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.spin_wheel_for_guest(TEXT) TO anon, authenticated;
+
+-- RPC 3: Verify an accepted guest by name before granting access to /wheel
+CREATE OR REPLACE FUNCTION public.check_wheel_access(p_guest_name TEXT)
+RETURNS TABLE(is_accepted BOOLEAN, canonical_name TEXT, already_picked_name TEXT)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_rsvp RECORD;
+  v_picked TEXT;
+BEGIN
+  SELECT id, guest_name
+  INTO v_rsvp
+  FROM public.rsvps
+  WHERE status = 'accepted'
+    AND lower(trim(guest_name)) = lower(trim(p_guest_name))
+  ORDER BY created_at DESC
+  LIMIT 1;
+
+  IF v_rsvp.id IS NULL THEN
+    RETURN QUERY SELECT false, NULL::TEXT, NULL::TEXT;
+    RETURN;
+  END IF;
+
+  SELECT w.picked_name
+  INTO v_picked
+  FROM public.wheel_draws w
+  WHERE w.spinner_rsvp_id = v_rsvp.id
+  LIMIT 1;
+
+  RETURN QUERY SELECT true, v_rsvp.guest_name, v_picked;
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.check_wheel_access(TEXT) TO anon, authenticated;
 ```
 
 ### Creating an Admin Account

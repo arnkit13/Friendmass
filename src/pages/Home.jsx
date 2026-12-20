@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Calendar, MapPin, TreePine } from 'lucide-react';
+import { Calendar, Gift, MapPin, TreePine } from 'lucide-react';
 import Snowfall from '../components/Snowfall';
 import ChristmasLights from '../components/ChristmasLights';
 import MusicPlayer from '../components/MusicPlayer';
@@ -122,6 +123,13 @@ export default function Home() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        <div className="home-wheel-cta">
+          <Link to="/wheel" className="home-wheel-link">
+            <Gift size={16} aria-hidden="true" />
+            <span>Already accepted? Spin the Gift Exchange Wheel</span>
+          </Link>
+        </div>
 
         <footer className="invitation-footer">
           <p>Made with holiday cheer for Friendsmass</p>

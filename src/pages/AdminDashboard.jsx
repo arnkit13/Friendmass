@@ -12,6 +12,7 @@ import {
   AlertCircle,
   Inbox,
   TreePine,
+  Gift,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import '../styles/admin.css';
@@ -41,6 +42,9 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
   const { session } = useOutletContext() || {};
   const [rsvps, setRsvps] = useState([]);
+  const [drawsByRsvpId, setDrawsByRsvpId] = useState({});
+  const [spinningId, setSpinningId] = useState(null);
+  const [spinError, setSpinError] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -76,6 +80,18 @@ export default function AdminDashboard() {
       }
 
       setRsvps(data || []);
+
+      const { data: drawsData, error: drawsError } = await supabase
+        .from('wheel_draws')
+        .select('spinner_rsvp_id, picked_name');
+
+      if (!drawsError && Array.isArray(drawsData)) {
+        const map = {};
+        for (const draw of drawsData) {
+          map[draw.spinner_rsvp_id] = draw.picked_name;
+        }
+        setDrawsByRsvpId(map);
+      }
     } catch (err) {
       setError(
         err?.message || 'Failed to load RSVP responses from the database.'
@@ -115,13 +131,50 @@ export default function AdminDashboard() {
     });
   }, [rsvps, searchQuery, statusFilter, sortOrder]);
 
+  const handleAdminSpin = async (item) => {
+    if (!supabase || spinningId) return;
+    setSpinningId(item.id);
+    setSpinError('');
+
+    try {
+      const { data, error: rpcError } = await supabase.rpc(
+        'spin_wheel_for_guest',
+        { p_spinner_name: item.guest_name }
+      );
+      if (rpcError) throw rpcError;
+
+      const result = Array.isArray(data) ? data[0] : data;
+      if (!result?.picked_name) {
+        setSpinError(
+          `No available accepted guests left to draw for ${item.guest_name}.`
+        );
+      } else {
+        setDrawsByRsvpId((prev) => ({
+          ...prev,
+          [item.id]: result.picked_name,
+        }));
+      }
+    } catch (err) {
+      setSpinError(err?.message || 'Unable to spin wheel right now.');
+    } finally {
+      setSpinningId(null);
+    }
+  };
+
   const handleExportCsv = () => {
     if (filteredRsvps.length === 0) return;
 
-    const headers = ['Guest Name', 'Status', 'Decline Reason', 'Submitted At'];
+    const headers = [
+      'Guest Name',
+      'Status',
+      'Gift Exchange (Drew)',
+      'Decline Reason',
+      'Submitted At',
+    ];
     const rows = filteredRsvps.map((item) => [
       escapeCsvCell(item.guest_name),
       escapeCsvCell(item.status),
+      escapeCsvCell(drawsByRsvpId[item.id] || ''),
       escapeCsvCell(item.decline_reason || ''),
       escapeCsvCell(formatDateTime(item.created_at)),
     ]);
@@ -287,6 +340,13 @@ export default function AdminDashboard() {
             </div>
           </div>
 
+          {spinError && (
+            <div className="admin-alert admin-alert--error" style={{ margin: '1rem 1.5rem 0' }} role="alert">
+              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
+              <span>{spinError}</span>
+            </div>
+          )}
+
           {loading ? (
             <div className="dashboard-state-box" role="status" aria-live="polite">
               <Loader2 size={28} className="icon-spin" aria-hidden="true" />
@@ -326,40 +386,73 @@ export default function AdminDashboard() {
                   <tr>
                     <th scope="col">Guest Name</th>
                     <th scope="col">RSVP Status</th>
+                    <th scope="col">Gift Exchange (Drew)</th>
                     <th scope="col">Comment / Reason</th>
                     <th scope="col">Submitted</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredRsvps.map((item) => (
-                    <tr key={item.id}>
-                      <td className="guest-name-cell">{item.guest_name}</td>
-                      <td>
-                        <span
-                          className={`status-badge ${
-                            item.status === 'accepted'
-                              ? 'status-badge--accepted'
-                              : 'status-badge--declined'
-                          }`}
-                        >
-                          {item.status === 'accepted' ? (
-                            <CheckCircle2 size={14} aria-hidden="true" />
+                  {filteredRsvps.map((item) => {
+                    const drawnName = drawsByRsvpId[item.id];
+                    return (
+                      <tr key={item.id}>
+                        <td className="guest-name-cell">{item.guest_name}</td>
+                        <td>
+                          <span
+                            className={`status-badge ${
+                              item.status === 'accepted'
+                                ? 'status-badge--accepted'
+                                : 'status-badge--declined'
+                            }`}
+                          >
+                            {item.status === 'accepted' ? (
+                              <CheckCircle2 size={14} aria-hidden="true" />
+                            ) : (
+                              <XCircle size={14} aria-hidden="true" />
+                            )}
+                            {item.status}
+                          </span>
+                        </td>
+                        <td>
+                          {item.status !== 'accepted' ? (
+                            '—'
+                          ) : drawnName ? (
+                            <span className="wheel-admin-badge">
+                              <Gift size={14} aria-hidden="true" />
+                              {drawnName}
+                            </span>
                           ) : (
-                            <XCircle size={14} aria-hidden="true" />
+                            <button
+                              type="button"
+                              className="wheel-admin-spin-btn"
+                              onClick={() => handleAdminSpin(item)}
+                              disabled={spinningId === item.id}
+                            >
+                              {spinningId === item.id ? (
+                                <>
+                                  <Loader2 size={13} className="icon-spin" aria-hidden="true" />
+                                  <span>Spinning...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Gift size={13} aria-hidden="true" />
+                                  <span>Spin Wheel</span>
+                                </>
+                              )}
+                            </button>
                           )}
-                          {item.status}
-                        </span>
-                      </td>
-                      <td className="reason-cell">
-                        {item.status === 'declined' && item.decline_reason
-                          ? item.decline_reason
-                          : '—'}
-                      </td>
-                      <td className="date-cell">
-                        {formatDateTime(item.created_at)}
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="reason-cell">
+                          {item.status === 'declined' && item.decline_reason
+                            ? item.decline_reason
+                            : '—'}
+                        </td>
+                        <td className="date-cell">
+                          {formatDateTime(item.created_at)}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

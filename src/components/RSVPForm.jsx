@@ -13,6 +13,7 @@ import {
   isSupabaseConfigured,
   SUPABASE_CONFIG_ERROR,
 } from '../lib/supabase';
+import SpinWheel from './SpinWheel';
 
 const MIN_DECLINE_WORDS = 20;
 const MIN_UNIQUE_DECLINE_WORDS = 8;
@@ -252,6 +253,8 @@ export default function RSVPForm() {
             )}
             {isAccepted ? 'RSVP: Accepted' : 'RSVP: Declined'}
           </span>
+
+          {isAccepted && <SpinWheel guestName={submittedRecord.guestName} />}
         </div>
       </motion.section>
     );
