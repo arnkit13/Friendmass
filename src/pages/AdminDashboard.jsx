@@ -38,8 +38,10 @@ function formatDateTime(isoString) {
   }).format(date);
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ groupType = 'friends' }) {
   const navigate = useNavigate();
+  const isFamily = groupType === 'family';
+  const loginPath = isFamily ? '/family/admin/login' : '/admin/login';
   const { session } = useOutletContext() || {};
   const [rsvps, setRsvps] = useState([]);
   const [drawsByRsvpId, setDrawsByRsvpId] = useState({});
@@ -61,6 +63,7 @@ export default function AdminDashboard() {
       let { data, error: fetchError } = await supabase
         .from('rsvps')
         .select('id, guest_name, status, decline_reason, created_at')
+        .eq('group_type', groupType)
         .order('created_at', { ascending: false });
 
       if (
@@ -70,6 +73,7 @@ export default function AdminDashboard() {
         const fallback = await supabase
           .from('rsvps')
           .select('id, guest_name, status, created_at')
+          .eq('group_type', groupType)
           .order('created_at', { ascending: false });
         data = fallback.data;
         fetchError = fallback.error;
@@ -83,7 +87,8 @@ export default function AdminDashboard() {
 
       const { data: drawsData, error: drawsError } = await supabase
         .from('wheel_draws')
-        .select('spinner_rsvp_id, picked_name');
+        .select('spinner_rsvp_id, picked_name')
+        .eq('group_type', groupType);
 
       if (!drawsError && Array.isArray(drawsData)) {
         const map = {};
@@ -99,7 +104,7 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [groupType]);
 
   useEffect(() => {
     fetchRsvps();
@@ -139,7 +144,7 @@ export default function AdminDashboard() {
     try {
       const { data, error: rpcError } = await supabase.rpc(
         'spin_wheel_for_guest',
-        { p_spinner_name: item.guest_name }
+        { p_spinner_name: item.guest_name, p_group_type: groupType }
       );
       if (rpcError) throw rpcError;
 
@@ -201,7 +206,7 @@ export default function AdminDashboard() {
     if (!supabase || isLoggingOut) return;
     setIsLoggingOut(true);
     await supabase.auth.signOut();
-    navigate('/admin/login', { replace: true });
+    navigate(loginPath, { replace: true });
   };
 
   return (
@@ -213,8 +218,14 @@ export default function AdminDashboard() {
               <TreePine size={22} />
             </div>
             <div>
-              <h1 className="admin-topbar-title">FRIENDSMASS</h1>
-              <p className="admin-topbar-sub">Private RSVP Admin Dashboard</p>
+              <h1 className="admin-topbar-title">
+                {isFamily ? 'FAMILYMASS' : 'FRIENDSMASS'}
+              </h1>
+              <p className="admin-topbar-sub">
+                {isFamily
+                  ? 'Private Family Gift Exchange Admin'
+                  : 'Private RSVP Admin Dashboard'}
+              </p>
             </div>
           </div>
 

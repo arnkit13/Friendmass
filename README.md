@@ -143,7 +143,9 @@ BEGIN
   SELECT w.spinner_name, w.picked_name
   INTO v_existing
   FROM public.wheel_draws w
-  WHERE w.spinner_rsvp_id = v_spinner.id;
+  WHERE w.spinner_rsvp_id = v_spinner.id
+     OR lower(trim(w.spinner_name)) = lower(trim(v_spinner.guest_name))
+  LIMIT 1;
 
   IF v_existing.picked_name IS NOT NULL THEN
     RETURN QUERY SELECT v_existing.spinner_name, v_existing.picked_name, true;
@@ -159,7 +161,9 @@ BEGIN
     WHERE r.status = 'accepted'
       AND lower(trim(r.guest_name)) = 'kim'
       AND NOT EXISTS (
-        SELECT 1 FROM public.wheel_draws w WHERE w.picked_rsvp_id = r.id
+        SELECT 1 FROM public.wheel_draws w
+        WHERE w.picked_rsvp_id = r.id
+           OR lower(trim(w.picked_name)) = lower(trim(r.guest_name))
       )
     ORDER BY r.created_at DESC
     LIMIT 1;
@@ -170,7 +174,9 @@ BEGIN
     WHERE r.status = 'accepted'
       AND lower(trim(r.guest_name)) = 'jam'
       AND NOT EXISTS (
-        SELECT 1 FROM public.wheel_draws w WHERE w.picked_rsvp_id = r.id
+        SELECT 1 FROM public.wheel_draws w
+        WHERE w.picked_rsvp_id = r.id
+           OR lower(trim(w.picked_name)) = lower(trim(r.guest_name))
       )
     ORDER BY r.created_at DESC
     LIMIT 1;
@@ -180,9 +186,12 @@ BEGIN
     FROM public.rsvps r
     WHERE r.status = 'accepted'
       AND r.id <> v_spinner.id
+      AND lower(trim(r.guest_name)) <> v_spinner_key
       AND lower(trim(r.guest_name)) NOT IN ('kim', 'jam')
       AND NOT EXISTS (
-        SELECT 1 FROM public.wheel_draws w WHERE w.picked_rsvp_id = r.id
+        SELECT 1 FROM public.wheel_draws w
+        WHERE w.picked_rsvp_id = r.id
+           OR lower(trim(w.picked_name)) = lower(trim(r.guest_name))
       )
     ORDER BY random()
     LIMIT 1;

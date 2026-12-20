@@ -1094,6 +1094,60 @@
   transform: translateY(-2px);
 }
 
+.family-tabs {
+  display: inline-flex;
+  gap: 0.45rem;
+  background: var(--xmas-white);
+  padding: 0.3rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-warm);
+}
+
+.family-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 700;
+  touch-action: manipulation;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.family-tab-btn--active {
+  background: var(--xmas-green);
+  color: var(--xmas-white);
+}
+
+.family-added-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--xmas-green-soft);
+  border: 1.5px solid rgba(23, 75, 53, 0.28);
+  color: var(--xmas-green);
+  font-size: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.family-quick-spin-btn {
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--xmas-green);
+  color: var(--xmas-white);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
 /* Footer */
 .invitation-footer {
   margin-top: 2.5rem;

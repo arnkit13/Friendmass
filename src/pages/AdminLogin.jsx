@@ -8,8 +8,13 @@ import {
 } from '../lib/supabase';
 import '../styles/admin.css';
 
-export default function AdminLogin() {
+const FAMILY_ADMIN_EMAIL = 'admin@familymass.local';
+
+export default function AdminLogin({ groupType = 'friends' }) {
   const navigate = useNavigate();
+  const isFamily = groupType === 'family';
+  const dashboardPath = isFamily ? '/family/admin/dashboard' : '/admin/dashboard';
+  const domainSuffix = isFamily ? 'familymass.local' : 'friendsmass.local';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -19,11 +24,18 @@ export default function AdminLogin() {
     if (!isSupabaseConfigured || !supabase) return;
 
     supabase.auth.getSession().then(({ data }) => {
-      if (data?.session) {
-        navigate('/admin/dashboard', { replace: true });
+      const activeEmail = data?.session?.user?.email?.toLowerCase();
+      if (!activeEmail) return;
+
+      const matchesGroup = isFamily
+        ? activeEmail === FAMILY_ADMIN_EMAIL
+        : activeEmail !== FAMILY_ADMIN_EMAIL;
+
+      if (matchesGroup) {
+        navigate(dashboardPath, { replace: true });
       }
     });
-  }, [navigate]);
+  }, [navigate, isFamily, dashboardPath]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -42,11 +54,11 @@ export default function AdminLogin() {
 
     const authEmail = trimmedInput.includes('@')
       ? trimmedInput
-      : `${trimmedInput}@friendsmass.local`;
+      : `${trimmedInput}@${domainSuffix}`;
 
     setIsSubmitting(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: authEmail,
         password,
       });
@@ -55,7 +67,17 @@ export default function AdminLogin() {
         throw authError;
       }
 
-      navigate('/admin/dashboard', { replace: true });
+      const signedInEmail = authData?.user?.email?.toLowerCase();
+      if (isFamily && signedInEmail !== FAMILY_ADMIN_EMAIL) {
+        await supabase.auth.signOut();
+        throw new Error('This login is restricted to the Family administrator account.');
+      }
+      if (!isFamily && signedInEmail === FAMILY_ADMIN_EMAIL) {
+        await supabase.auth.signOut();
+        throw new Error('Please use /family/admin/login for the Family administrator account.');
+      }
+
+      navigate(dashboardPath, { replace: true });
     } catch (err) {
       setError(
         err?.message || 'Unable to sign in. Please check your credentials.'
@@ -71,11 +93,15 @@ export default function AdminLogin() {
         <div className="admin-login-header">
           <div className="admin-brand-pill">
             <ShieldCheck size={15} aria-hidden="true" />
-            <span>Friendsmass Admin</span>
+            <span>{isFamily ? 'Familymass Admin' : 'Friendsmass Admin'}</span>
           </div>
-          <h1 className="admin-login-title">Administrator Sign In</h1>
+          <h1 className="admin-login-title">
+            {isFamily ? 'Family Admin Sign In' : 'Administrator Sign In'}
+          </h1>
           <p className="admin-login-subtitle">
-            Sign in with your Supabase administrator account to view guest RSVPs.
+            {isFamily
+              ? 'Sign in to manage your Family Gift Exchange & names.'
+              : 'Sign in with your Supabase administrator account to view guest RSVPs.'}
           </p>
         </div>
 

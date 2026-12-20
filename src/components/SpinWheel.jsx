@@ -31,7 +31,7 @@ function describeSlice(cx, cy, r, startAngle, endAngle) {
   ].join(' ');
 }
 
-export default function SpinWheel({ guestName }) {
+export default function SpinWheel({ guestName, groupType = 'friends' }) {
   const [candidates, setCandidates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSpinning, setIsSpinning] = useState(false);
@@ -53,7 +53,7 @@ export default function SpinWheel({ guestName }) {
     try {
       const { data, error: rpcError } = await supabase.rpc(
         'get_wheel_candidates',
-        { p_spinner_name: guestName }
+        { p_spinner_name: guestName, p_group_type: groupType }
       );
 
       if (rpcError) throw rpcError;
@@ -69,7 +69,7 @@ export default function SpinWheel({ guestName }) {
     } finally {
       setLoading(false);
     }
-  }, [guestName]);
+  }, [guestName, groupType]);
 
   useEffect(() => {
     loadCandidates();
@@ -104,7 +104,7 @@ export default function SpinWheel({ guestName }) {
     try {
       const { data, error: spinError } = await supabase.rpc(
         'spin_wheel_for_guest',
-        { p_spinner_name: guestName }
+        { p_spinner_name: guestName, p_group_type: groupType }
       );
 
       if (spinError) throw spinError;

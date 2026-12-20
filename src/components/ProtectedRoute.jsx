@@ -4,7 +4,9 @@ import { Loader2 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import '../styles/admin.css';
 
-export default function ProtectedRoute() {
+const FAMILY_ADMIN_EMAIL = 'admin@familymass.local';
+
+export default function ProtectedRoute({ groupType = 'friends' }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -46,7 +48,21 @@ export default function ProtectedRoute() {
     );
   }
 
+  const loginPath =
+    groupType === 'family' ? '/family/admin/login' : '/admin/login';
+
   if (!isSupabaseConfigured || !session) {
+    return <Navigate to={loginPath} replace />;
+  }
+
+  const userEmail = session.user?.email?.toLowerCase();
+  const isFamilyUser = userEmail === FAMILY_ADMIN_EMAIL;
+
+  if (groupType === 'family' && !isFamilyUser) {
+    return <Navigate to="/family/admin/login" replace />;
+  }
+
+  if (groupType === 'friends' && isFamilyUser) {
     return <Navigate to="/admin/login" replace />;
   }
 
