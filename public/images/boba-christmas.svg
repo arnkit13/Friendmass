@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" fill="none">
+  <defs>
+    <linearGradient id="bobaBg" x1="0" y1="0" x2="360" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A2B1A" />
+      <stop offset="100%" stop-color="#2B170D" />
+    </linearGradient>
+    <linearGradient id="teaFill" x1="180" y1="78" x2="180" y2="182" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3D5B5" />
+      <stop offset="65%" stop-color="#D49B54" />
+      <stop offset="100%" stop-color="#8C5230" />
+    </linearGradient>
+  </defs>
+  <rect width="360" height="220" rx="20" fill="url(#bobaBg)" />
+  <circle cx="180" cy="115" r="85" fill="#E5BD65" opacity="0.14" />
+  <!-- Fairy lights / Snow -->
+  <circle cx="44" cy="34" r="3" fill="#F9E5AC" opacity="0.85" />
+  <circle cx="102" cy="52" r="2.5" fill="#FFF8E9" opacity="0.7" />
+  <circle cx="276" cy="36" r="3" fill="#F9E5AC" opacity="0.85" />
+  <circle cx="316" cy="68" r="2.5" fill="#C62835" opacity="0.85" />
+  <!-- Cozy Table -->
+  <path d="M0 184 Q180 176 360 184 L360 220 L0 220 Z" fill="#FFF8E9" opacity="0.92" />
+  <!-- Mini Christmas Tree (Left) -->
+  <polygon points="72,94 44,136 100,136" fill="#174B35" />
+  <polygon points="72,118 36,168 108,168" fill="#216649" />
+  <rect x="66" y="168" width="12" height="14" rx="2" fill="#7D4E2D" />
+  <circle cx="72" cy="88" r="5" fill="#E5BD65" />
+  <circle cx="62" cy="146" r="3.5" fill="#C62835" />
+  <circle cx="84" cy="154" r="3.5" fill="#E5BD65" />
+  <!-- Candy Cane (Right) -->
+  <path d="M276 116 C276 96 302 94 306 110 C308 118 304 128 298 138 L280 178" stroke="#FFF8E9" stroke-width="11" stroke-linecap="round" />
+  <path d="M276 116 C276 96 302 94 306 110 C308 118 304 128 298 138 L280 178" stroke="#C62835" stroke-width="11" stroke-linecap="round" stroke-dasharray="7 9" />
+  <!-- Boba Cup (Center) -->
+  <rect x="174" y="28" width="12" height="52" rx="5" fill="#C62835" />
+  <rect x="176" y="34" width="8" height="6" fill="#FFF8E9" />
+  <rect x="176" y="48" width="8" height="6" fill="#FFF8E9" />
+  <path d="M134 78 H226 L216 176 C215 182 210 186 204 186 H156 C150 186 145 182 144 176 L134 78 Z" fill="url(#teaFill)" stroke="#FFF8E9" stroke-width="3" />
+  <!-- Whipped Cream Dome -->
+  <path d="M138 78 Q154 52 180 56 Q206 52 222 78 Z" fill="#FFF8E9" />
+  <rect x="128" y="72" width="104" height="12" rx="6" fill="#FFF8E9" stroke="#8C5230" stroke-width="2" />
+  <!-- Tiny Santa Hat on Boba Lid -->
+  <path d="M192 64 Q212 38 228 64 Z" fill="#C62835" />
+  <rect x="190" y="61" width="40" height="7" rx="3.5" fill="#FFF8E9" />
+  <circle cx="228" cy="58" r="5" fill="#FFF8E9" />
+  <!-- Cute Face on Cup -->
+  <circle cx="164" cy="116" r="4" fill="#2B170D" />
+  <circle cx="196" cy="116" r="4" fill="#2B170D" />
+  <ellipse cx="156" cy="123" rx="5" ry="3" fill="#C62835" opacity="0.35" />
+  <ellipse cx="204" cy="123" rx="5" ry="3" fill="#C62835" opacity="0.35" />
+  <path d="M172 124 Q180 132 188 124" stroke="#2B170D" stroke-width="3" stroke-linecap="round" fill="none" />
+  <!-- Tapioca Pearls -->
+  <circle cx="156" cy="172" r="7" fill="#2B170D" />
+  <circle cx="174" cy="175" r="7" fill="#2B170D" />
+  <circle cx="192" cy="174" r="7" fill="#2B170D" />
+  <circle cx="206" cy="166" r="6.5" fill="#2B170D" />
+  <circle cx="165" cy="158" r="6.5" fill="#2B170D" />
+  <circle cx="185" cy="157" r="6" fill="#2B170D" />
+</svg>

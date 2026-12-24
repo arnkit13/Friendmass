@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" fill="none">
+  <defs>
+    <linearGradient id="rbxBg" x1="0" y1="0" x2="360" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#142638" />
+      <stop offset="100%" stop-color="#0D1926" />
+    </linearGradient>
+    <linearGradient id="rbxGlow" x1="180" y1="30" x2="180" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00B06F" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#00B06F" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="360" height="220" rx="20" fill="url(#rbxBg)" />
+  <circle cx="180" cy="115" r="88" fill="url(#rbxGlow)" />
+  <!-- Snowflakes -->
+  <circle cx="42" cy="36" r="3" fill="#FFF8E9" opacity="0.7" />
+  <circle cx="95" cy="24" r="2.2" fill="#7CFFC4" opacity="0.8" />
+  <circle cx="290" cy="38" r="3" fill="#FFF8E9" opacity="0.7" />
+  <circle cx="322" cy="72" r="2" fill="#E5BD65" opacity="0.8" />
+  <circle cx="58" cy="148" r="2.5" fill="#FFF8E9" opacity="0.6" />
+  <!-- Ground Snow -->
+  <path d="M0 184 Q90 172 180 184 T360 180 L360 220 L0 220 Z" fill="#FFF8E9" opacity="0.92" />
+  <!-- Christmas Tree (Left) -->
+  <polygon points="68,66 36,118 100,118" fill="#174B35" />
+  <polygon points="68,94 28,152 108,152" fill="#216649" />
+  <polygon points="68,124 22,182 114,182" fill="#174B35" />
+  <rect x="61" y="180" width="14" height="12" rx="2" fill="#7D4E2D" />
+  <polygon points="68,52 71,61 81,61 73,67 76,76 68,70 60,76 63,67 55,61 65,61" fill="#E5BD65" />
+  <circle cx="56" cy="136" r="4" fill="#C62835" />
+  <circle cx="80" cy="144" r="4" fill="#E5BD65" />
+  <circle cx="52" cy="166" r="4" fill="#E5BD65" />
+  <circle cx="84" cy="168" r="4" fill="#C62835" />
+  <!-- Blocky Roblox Character (Center) -->
+  <rect x="148" y="138" width="24" height="44" rx="5" fill="#1F364A" stroke="#7CFFC4" stroke-width="2" />
+  <rect x="180" y="138" width="24" height="44" rx="5" fill="#1F364A" stroke="#7CFFC4" stroke-width="2" />
+  <rect x="144" y="88" width="64" height="54" rx="8" fill="#C62835" stroke="#FFF8E9" stroke-width="2" />
+  <!-- Scarf -->
+  <rect x="142" y="84" width="68" height="12" rx="5" fill="#174B35" />
+  <rect x="186" y="92" width="14" height="24" rx="4" fill="#174B35" />
+  <!-- Left & Right Blocky Arms -->
+  <rect x="122" y="92" width="20" height="44" rx="6" fill="#F9D5A7" stroke="#E5BD65" stroke-width="2" />
+  <rect x="210" y="86" width="20" height="44" rx="6" transform="rotate(-18 220 108)" fill="#F9D5A7" stroke="#E5BD65" stroke-width="2" />
+  <!-- Blocky Head -->
+  <rect x="150" y="42" width="52" height="46" rx="10" fill="#F9D5A7" stroke="#E5BD65" stroke-width="2" />
+  <circle cx="166" cy="63" r="3.5" fill="#1A241E" />
+  <circle cx="186" cy="63" r="3.5" fill="#1A241E" />
+  <path d="M167 74 Q176 82 185 74" stroke="#1A241E" stroke-width="3" stroke-linecap="round" fill="none" />
+  <!-- Santa Hat on Blocky Head -->
+  <path d="M148 44 Q176 14 206 44 Z" fill="#C62835" />
+  <rect x="145" y="40" width="62" height="10" rx="5" fill="#FFF8E9" />
+  <circle cx="204" cy="36" r="7" fill="#FFF8E9" />
+  <!-- Floating Robux Coins (Right) -->
+  <g transform="translate(260, 62)">
+    <polygon points="24,0 46,13 46,39 24,52 2,39 2,13" fill="#00B06F" stroke="#7CFFC4" stroke-width="3" />
+    <rect x="15" y="17" width="18" height="18" rx="3" fill="#FFF8E9" />
+  </g>
+  <g transform="translate(284, 122) scale(0.75)">
+    <polygon points="24,0 46,13 46,39 24,52 2,39 2,13" fill="#00B06F" stroke="#7CFFC4" stroke-width="3" />
+    <rect x="15" y="17" width="18" height="18" rx="3" fill="#FFF8E9" />
+  </g>
+  <!-- Gift Box (Right) -->
+  <rect x="242" y="152" width="40" height="32" rx="5" fill="#E5BD65" />
+  <rect x="258" y="152" width="8" height="32" fill="#C62835" />
+  <rect x="242" y="164" width="40" height="7" fill="#C62835" />
+</svg>
